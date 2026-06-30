@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+pyserial
+streamlit
+pynanovna
+pyinstaller
