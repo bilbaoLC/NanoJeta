@@ -1,6 +1,6 @@
 # NanoJeta
 
-NanoJeta is a NanoVNA workflow for guided calibration and S11 acquisition with:
+NanoJeta is a NanoVNA GUI for calibration, automated measurements and real-time monitoring:
 - A Streamlit app UI
 - Command-line calibration utility
 - Command-line S11 logger utility
