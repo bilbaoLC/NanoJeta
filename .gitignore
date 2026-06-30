@@ -28,7 +28,3 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Generated calibration and measurement data
-Calibrations/*.cal
-Measurements/*.csv
-Measurements/*.dil
