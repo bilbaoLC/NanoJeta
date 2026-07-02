@@ -105,6 +105,32 @@ def complex_interp(x_new: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarra
     return real + 1j * imag
 
 
+def capture_valid_sweep(vna, expected_points: int | None = None, max_attempts: int = 3):
+    last_issue = "NanoVNA sweep failed before returning data."
+
+    for attempt in range(1, max_attempts + 1):
+        s11_raw, _, freqs_raw = vna.sweep()
+        s11_raw = np.asarray(s11_raw, dtype=np.complex128)
+        freqs_raw = np.asarray(freqs_raw, dtype=float)
+
+        if s11_raw.size == 0 or freqs_raw.size == 0:
+            last_issue = f"NanoVNA sweep returned no data on attempt {attempt}/{max_attempts}."
+        elif s11_raw.shape != freqs_raw.shape:
+            last_issue = (
+                "NanoVNA sweep returned mismatched S11/frequency lengths "
+                f"{s11_raw.shape} and {freqs_raw.shape} on attempt {attempt}/{max_attempts}."
+            )
+        elif expected_points is not None and s11_raw.size != expected_points:
+            last_issue = (
+                f"NanoVNA sweep returned {s11_raw.size} points, expected {expected_points}, "
+                f"on attempt {attempt}/{max_attempts}."
+            )
+        else:
+            return s11_raw, freqs_raw
+
+    raise RuntimeError(last_issue)
+
+
 def synthetic_s11(freqs: np.ndarray, sweep_index: int) -> np.ndarray:
     # Synthetic dry-run model: baseline reflection with moving resonances, ripple,
     # and small random noise so consecutive sweeps are visibly different.
@@ -193,9 +219,7 @@ def main() -> int:
                     freqs = np.linspace(args.f_start, args.f_stop, raw_points)
                     s11 = synthetic_s11(freqs, sweep_index)
                 else:
-                    s11, _, freqs = vna.sweep()
-                    s11 = np.asarray(s11, dtype=np.complex128)
-                    freqs = np.asarray(freqs, dtype=float)
+                    s11, freqs = capture_valid_sweep(vna, expected_points=raw_points)
 
                 s11_log = complex_interp(log_freqs, freqs, s11)
                 mag = np.abs(s11_log)

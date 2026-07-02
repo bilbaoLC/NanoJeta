@@ -1,10 +1,15 @@
 # NanoJeta
 
+![NanoJeta screenshot](captura.png)
+
 NanoJeta is a NanoVNA GUI for calibration, automated measurements and real-time monitoring:
+- Built on top of the `pynanovna` project: https://github.com/PICC-Group/pynanovna
 - A Streamlit app UI
 - Command-line calibration utility
 - Command-line S11 logger utility
 - PyInstaller specs for packaging
+
+It is focused on materials characterization and extraction of permittivity values. 
 
 ## Project Layout
 
@@ -69,6 +74,9 @@ pyinstaller pyinstaller_launcher.spec
 This project is licensed under the MIT License. See `LICENSE`.
 
 ## Attribution
+
+This program is based on the `pynanovna` repository:
+https://github.com/PICC-Group/pynanovna
 
 This project is associated with the Bilbao Liquid Crystals Group:
 https://bilbaolc.github.io

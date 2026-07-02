@@ -205,6 +205,32 @@ def complex_interp(x_new: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarra
     return real + 1j * imag
 
 
+def capture_valid_sweep(vna, expected_points: int | None = None, max_attempts: int = 3):
+    last_issue = "NanoVNA sweep failed before returning data."
+
+    for attempt in range(1, max_attempts + 1):
+        s11_raw, _, freqs_raw = vna.sweep()
+        s11_raw = np.asarray(s11_raw, dtype=np.complex128)
+        freqs_raw = np.asarray(freqs_raw, dtype=float)
+
+        if s11_raw.size == 0 or freqs_raw.size == 0:
+            last_issue = f"NanoVNA sweep returned no data on attempt {attempt}/{max_attempts}."
+        elif s11_raw.shape != freqs_raw.shape:
+            last_issue = (
+                "NanoVNA sweep returned mismatched S11/frequency lengths "
+                f"{s11_raw.shape} and {freqs_raw.shape} on attempt {attempt}/{max_attempts}."
+            )
+        elif expected_points is not None and s11_raw.size != expected_points:
+            last_issue = (
+                f"NanoVNA sweep returned {s11_raw.size} points, expected {expected_points}, "
+                f"on attempt {attempt}/{max_attempts}."
+            )
+        else:
+            return s11_raw, freqs_raw
+
+    raise RuntimeError(last_issue)
+
+
 def draw_smith_chart(ax, gamma: np.ndarray, title: str):
     theta = np.linspace(0.0, 2.0 * np.pi, 600)
     ax.plot(np.cos(theta), np.sin(theta), color="#555555", linewidth=1.1)
@@ -457,9 +483,8 @@ def run_measurement(
                 s11_sum = None
                 freqs = None
                 for _ in range(averages):
-                    s11_raw, _, freqs_raw = vna.sweep()
-                    s11_raw = np.asarray(s11_raw, dtype=np.complex128)
-                    freqs_raw = np.asarray(freqs_raw, dtype=float)
+                    expected_points = None if s11_sum is None else s11_sum.size
+                    s11_raw, freqs_raw = capture_valid_sweep(vna, expected_points=expected_points)
                     if s11_sum is None:
                         s11_sum = np.zeros_like(s11_raw, dtype=np.complex128)
                         freqs = freqs_raw
